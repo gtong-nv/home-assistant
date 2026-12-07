@@ -34,26 +34,36 @@ Settings → Devices & services → Add Integration：
 
 1. **Whisker**（以前叫 Litter-Robot）
    - 用 Whisker App 同一个邮箱 + 密码登录
-   - 成功后会出现 `vacuum.litter_robot_...`，状态会跟着猫砂盆走：`cleaning` 就是正在转
+   - 成功后会出现 `vacuum.ke_ting_litter_robot_5_litter_box`，状态会跟着猫砂盆走：`cleaning` 就是正在转
 2. **Roborock**
    - 用 Roborock App 同一个账号登录（注意：是 Roborock App，不是 Mi Home）
-   - 成功后会出现 `vacuum.roborock_...`，并带一张地图 camera 实体
+   - 成功后会出现 `vacuum.mud_room_roborock_qx_revo_plus`，地图是 `image.mud_room_roborock_qx_revo_plus_map_0`（新版 HA 里地图是 image 实体，不是 camera 实体）
 
 两个都是云端集成，不需要局域网发现，所以 Windows 上用端口映射 `8123:8123` 就够了。
 
 ## 4. 填上你家的 3 个值（关键一步）
 
-打开 HA → Developer Tools → States，搜到实际的 entity_id：
+实体 ID 已经确认（2026-12-07）：
 
-| 占位符 | 怎么找 |
+| 实体 | 值 |
 |---|---|
-| `vacuum.litter_robot_litter_box` | States 里搜 `litter`，找 LR5 的 vacuum 实体 |
-| `vacuum.roborock_qx_revo_plus` | States 里搜 `roborock`，找扫地机的 vacuum 实体 |
-| 房间 segment id（默认写的 `16`） | States 里找 `camera.roborock_...`，看它的 `room_numbers` 属性；或者在 Roborock App 里确认猫砂盆在哪个房间，再逐个试 segment 编号。也可以改用 `automations.yaml` 里注释掉的方案 B，按矩形区域坐标清扫 |
+| LR5 | `vacuum.ke_ting_litter_robot_5_litter_box`（ke_ting = 客厅，猫砂盆在客厅） |
+| Roborock | `vacuum.mud_room_roborock_qx_revo_plus` |
+| 地图 | `image.mud_room_roborock_qx_revo_plus_map_0` |
 
-然后改 `homeassistant/automations.yaml`，把 3 处换成你家的实际值，
-再去 Settings → Automations & scenes → 右上角 Reload Automations，
+还差客厅的房间 segment id（`automations.yaml` 里现在先写了 `16` 占位）。
+新版 HA 里没有 `camera.*` / `room_numbers` 了，找法是：
+
+Developer Tools → Actions → 选 **Roborock: Get maps** → Target 选
+`vacuum.mud_room_roborock_qx_revo_plus` → Run action。
+返回结果里每个房间都有 id + 名字，找名字是客厅 / Living Room 的那一项，
+把它的 id 填进 `homeassistant/automations.yaml` 的 `segments:` 里。
+
+改完后去 Settings → Automations & scenes → 右上角 Reload Automations，
 或者重启容器：`docker compose restart`。
+
+备选：如果实在找不到 segment id，也可以改用 `automations.yaml` 里注释掉的
+方案 B，按矩形区域坐标清扫。
 
 ## 5. 测试
 

@@ -7,10 +7,14 @@
 #      —— 让猫砂落定，也避免猫刚出来又回去时被扫地机吓到
 #   3. Roborock 只清猫砂盆所在的房间/区域，不跑全屋
 #
-# 使用前必须替换下面 3 个占位符（见 README 第 4 步）：
-#   vacuum.litter_robot_litter_box  -> 你家 LR5 在 HA 里的实际 entity_id
-#   vacuum.roborock_qx_revo_plus   -> 你家 Roborock 在 HA 里的实际 entity_id
-#   16                             -> 猫砂盆所在房间的 segment id
+# 已填好的实体（2026-12-07 在 HA 里确认）：
+#   vacuum.ke_ting_litter_robot_5_litter_box  — LR5，ke_ting = 客厅
+#   vacuum.mud_room_roborock_qx_revo_plus     — Roborock QX Revo Plus
+#
+# 还差 1 个数：客厅的 segment id（下面默认写 16，只是占位）
+# 找法见 README 第 4 步：Developer Tools → Actions → Roborock: Get maps，
+# 在返回结果里找名字是客厅 / Living Room 的那一项，它的 id 就是要填的数。
+# 找到后把下面 segments 里的 16 换成那个数。
 # ============================================================
 
 - id: litter_robot_triggers_roborock_zone_clean
@@ -19,25 +23,25 @@
   mode: single
   trigger:
     - platform: state
-      entity_id: vacuum.litter_robot_litter_box
+      entity_id: vacuum.ke_ting_litter_robot_5_litter_box
       to: cleaning
       for:
         seconds: 10
   action:
     # 等 Litter-Robot 转完，最多等 10 分钟（正常一个周期约 2-3 分钟）
-    - wait_template: "{{ states('vacuum.litter_robot_litter_box') != 'cleaning' }}"
+    - wait_template: "{{ states('vacuum.ke_ting_litter_robot_5_litter_box') != 'cleaning' }}"
       timeout: "00:10:00"
       continue_on_timeout: false
     # 再等 5 分钟，让猫砂落定
     - delay: "00:05:00"
     # 如果扫地机正在工作，就跳过这次，不打断它
     - condition: state
-      entity_id: vacuum.roborock_qx_revo_plus
+      entity_id: vacuum.mud_room_roborock_qx_revo_plus
       state: docked
     # 方案 A（推荐）：按房间清扫，segment id 在 README 第 4 步找
     - service: roborock.vacuum_clean_segment
       target:
-        entity_id: vacuum.roborock_qx_revo_plus
+        entity_id: vacuum.mud_room_roborock_qx_revo_plus
       data:
         segments:
           - 16
@@ -48,7 +52,7 @@
     # 并填上你在 Roborock 地图上量到的猫砂盆门口区域坐标。
     # - service: roborock.set_vacuum_zoned_cleaning
     #   target:
-    #     entity_id: vacuum.roborock_qx_revo_plus
+    #     entity_id: vacuum.mud_room_roborock_qx_revo_plus
     #   data:
     #     x1: 25500
     #     y1: 25500
