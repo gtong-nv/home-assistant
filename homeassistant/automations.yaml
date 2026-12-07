@@ -14,8 +14,13 @@
 # 客厅的 segment id 已确认（2026-12-07，Roborock: Get maps）：
 #   '6'  = 客厅（整个客厅）
 #   '17' = 猫砂区域（猫砂盆那一小块）
-# 自动化用 17，只清猫砂区域，不用每次都扫整个客厅。
-# 如果以后想改成扫整个客厅，把下面 segments 里的 17 换成 6 即可。
+# 但新版 HA 里没有 roborock.vacuum_clean_segment 这个动作，
+# vacuum.clean_area 又只能清 HA Area（客厅/厨房/卧室），清不了 17 号子区域。
+# 所以改用 Roborock App 里的 Routine：Routine 只选猫砂区域，
+# HA 里会生成一个 button 实体，按一下就执行这个 Routine。
+#   button.mud_room_roborock_qx_revo_plus_cat_liter
+# 如果以后想改成扫整个客厅，把下面的 button.press 换成
+# vacuum.clean_area 并选客厅 Area 即可。
 # ============================================================
 
 - id: litter_robot_triggers_roborock_zone_clean
@@ -39,17 +44,23 @@
     - condition: state
       entity_id: vacuum.mud_room_roborock_qx_revo_plus
       state: docked
-    # 方案 A（推荐）：按房间清扫，segment 17 = 猫砂区域，6 = 整个客厅
-    - service: roborock.vacuum_clean_segment
+    # 按 Roborock App 里的 Routine 清扫猫砂区域
+    # Routine 在 App 里只选了猫砂区域（segment 17），HA 里对应这个 button
+    - service: button.press
       target:
-        entity_id: vacuum.mud_room_roborock_qx_revo_plus
-      data:
-        segments:
-          - 17
+        entity_id: button.mud_room_roborock_qx_revo_plus_cat_liter
 
-    # 方案 B（备选）：按矩形区域清扫，需要地图坐标 x1/y1/x2/y2，
+    # 备选方案 A（已失效）：新版 HA 里没有这个动作了
+    # - service: roborock.vacuum_clean_segment
+    #   target:
+    #     entity_id: vacuum.mud_room_roborock_qx_revo_plus
+    #   data:
+    #     segments:
+    #       - 17
+
+    # 备选方案 B：按矩形区域清扫，需要地图坐标 x1/y1/x2/y2，
     # 坐标以充电座为原点，充电座是 x=25500, y=25500。
-    # 如果用方案 B，把上面方案 A 整段注释掉，取消下面这段的注释，
+    # 如果用方案 B，把上面 button.press 整段注释掉，取消下面这段的注释，
     # 并填上你在 Roborock 地图上量到的猫砂盆门口区域坐标。
     # - service: roborock.set_vacuum_zoned_cleaning
     #   target:

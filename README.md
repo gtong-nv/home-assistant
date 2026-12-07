@@ -60,7 +60,10 @@ Developer Tools → Actions → 选 **Roborock: Get maps** → Target 选
 把它的 id 填进 `homeassistant/automations.yaml` 的 `segments:` 里。
 
 已确认（2026-12-07）：`'6'` = 客厅，`'17'` = 猫砂区域。
-自动化现在用的是 `17`，只清猫砂区域；想扫整个客厅就换成 `6`。
+自动化现在用的是 Roborock App 里的 Routine（只选猫砂区域），
+HA 里对应 `button.mud_room_roborock_qx_revo_plus_cat_liter`，按一下就执行。
+原因是新版 HA 里没有 `roborock.vacuum_clean_segment` 这个动作，
+而 `vacuum.clean_area` 只能清 HA Area（客厅/厨房/卧室），清不了 17 号子区域。
 
 改完后去 Settings → Automations & scenes → 右上角 Reload Automations，
 或者重启容器：`docker compose restart`。
