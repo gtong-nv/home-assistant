@@ -1,0 +1,7 @@
+# Home Assistant 主配置
+# 首次启动后，在网页 UI 里添加集成，不用改这里。
+# 账号密码不要写进这个 repo。
+
+default_config:
+
+automation: !include automations.yaml

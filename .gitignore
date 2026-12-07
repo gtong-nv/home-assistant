@@ -1,0 +1,11 @@
+# Home Assistant 运行时生成的文件，含登录 token 和设备信息，不进 repo
+homeassistant/.storage/
+homeassistant/*.log
+homeassistant/*.db
+homeassistant/*.db-shm
+homeassistant/*.db-wal
+homeassistant/.HA_VERSION
+homeassistant/configuration.yaml.bak
+homeassistant/automations.yaml.bak
+
+.env

@@ -1,0 +1,14 @@
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    volumes:
+      - ./homeassistant:/config
+    environment:
+      - TZ=America/Los_Angeles
+    ports:
+      # Windows Docker Desktop 不支持 network_mode: host，
+      # 所以用端口映射。Whisker / Roborock 都是云端集成，
+      # 不依赖局域网发现，8123 映射就够了。
+      - "8123:8123"
+    restart: unless-stopped

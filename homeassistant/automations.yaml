@@ -1,0 +1,57 @@
+# ============================================================
+# 自动化：猫用完 Litter-Robot 5 之后，Roborock 去猫砂盆门口吸猫砂
+#
+# 逻辑：
+#   1. Litter-Robot 开始清扫周期（猫离开后，默认等几分钟才开始转）
+#   2. 等它转完（状态离开 cleaning），再等 5 分钟
+#      —— 让猫砂落定，也避免猫刚出来又回去时被扫地机吓到
+#   3. Roborock 只清猫砂盆所在的房间/区域，不跑全屋
+#
+# 使用前必须替换下面 3 个占位符（见 README 第 4 步）：
+#   vacuum.litter_robot_litter_box  -> 你家 LR5 在 HA 里的实际 entity_id
+#   vacuum.roborock_qx_revo_plus   -> 你家 Roborock 在 HA 里的实际 entity_id
+#   16                             -> 猫砂盆所在房间的 segment id
+# ============================================================
+
+- id: litter_robot_triggers_roborock_zone_clean
+  alias: 猫砂盆清扫完后，扫地机去门口吸猫砂
+  description: Litter-Robot 清扫周期结束后等 5 分钟，Roborock 清猫砂盆所在房间
+  mode: single
+  trigger:
+    - platform: state
+      entity_id: vacuum.litter_robot_litter_box
+      to: cleaning
+      for:
+        seconds: 10
+  action:
+    # 等 Litter-Robot 转完，最多等 10 分钟（正常一个周期约 2-3 分钟）
+    - wait_template: "{{ states('vacuum.litter_robot_litter_box') != 'cleaning' }}"
+      timeout: "00:10:00"
+      continue_on_timeout: false
+    # 再等 5 分钟，让猫砂落定
+    - delay: "00:05:00"
+    # 如果扫地机正在工作，就跳过这次，不打断它
+    - condition: state
+      entity_id: vacuum.roborock_qx_revo_plus
+      state: docked
+    # 方案 A（推荐）：按房间清扫，segment id 在 README 第 4 步找
+    - service: roborock.vacuum_clean_segment
+      target:
+        entity_id: vacuum.roborock_qx_revo_plus
+      data:
+        segments:
+          - 16
+
+    # 方案 B（备选）：按矩形区域清扫，需要地图坐标 x1/y1/x2/y2，
+    # 坐标以充电座为原点，充电座是 x=25500, y=25500。
+    # 如果用方案 B，把上面方案 A 整段注释掉，取消下面这段的注释，
+    # 并填上你在 Roborock 地图上量到的猫砂盆门口区域坐标。
+    # - service: roborock.set_vacuum_zoned_cleaning
+    #   target:
+    #     entity_id: vacuum.roborock_qx_revo_plus
+    #   data:
+    #     x1: 25500
+    #     y1: 25500
+    #     x2: 27500
+    #     y2: 27500
+    #     repeats: 0
