@@ -11,10 +11,11 @@
 #   vacuum.ke_ting_litter_robot_5_litter_box  — LR5，ke_ting = 客厅
 #   vacuum.mud_room_roborock_qx_revo_plus     — Roborock QX Revo Plus
 #
-# 还差 1 个数：客厅的 segment id（下面默认写 16，只是占位）
-# 找法见 README 第 4 步：Developer Tools → Actions → Roborock: Get maps，
-# 在返回结果里找名字是客厅 / Living Room 的那一项，它的 id 就是要填的数。
-# 找到后把下面 segments 里的 16 换成那个数。
+# 客厅的 segment id 已确认（2026-12-07，Roborock: Get maps）：
+#   '6'  = 客厅（整个客厅）
+#   '17' = 猫砂区域（猫砂盆那一小块）
+# 自动化用 17，只清猫砂区域，不用每次都扫整个客厅。
+# 如果以后想改成扫整个客厅，把下面 segments 里的 17 换成 6 即可。
 # ============================================================
 
 - id: litter_robot_triggers_roborock_zone_clean
@@ -38,13 +39,13 @@
     - condition: state
       entity_id: vacuum.mud_room_roborock_qx_revo_plus
       state: docked
-    # 方案 A（推荐）：按房间清扫，segment id 在 README 第 4 步找
+    # 方案 A（推荐）：按房间清扫，segment 17 = 猫砂区域，6 = 整个客厅
     - service: roborock.vacuum_clean_segment
       target:
         entity_id: vacuum.mud_room_roborock_qx_revo_plus
       data:
         segments:
-          - 16
+          - 17
 
     # 方案 B（备选）：按矩形区域清扫，需要地图坐标 x1/y1/x2/y2，
     # 坐标以充电座为原点，充电座是 x=25500, y=25500。

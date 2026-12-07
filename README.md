@@ -59,6 +59,9 @@ Developer Tools → Actions → 选 **Roborock: Get maps** → Target 选
 返回结果里每个房间都有 id + 名字，找名字是客厅 / Living Room 的那一项，
 把它的 id 填进 `homeassistant/automations.yaml` 的 `segments:` 里。
 
+已确认（2026-12-07）：`'6'` = 客厅，`'17'` = 猫砂区域。
+自动化现在用的是 `17`，只清猫砂区域；想扫整个客厅就换成 `6`。
+
 改完后去 Settings → Automations & scenes → 右上角 Reload Automations，
 或者重启容器：`docker compose restart`。
 
